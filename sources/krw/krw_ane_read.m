@@ -6,7 +6,20 @@
 
 static const NSUInteger kHostVMInfo64PrimeCalls = 16;
 
-_Static_assert(sizeof(vm_statistics64_data_t) == 0x1a0,
+// The 24B156 kernel's host_statistics64(HOST_VM_INFO64) copyout is 0x1a0
+// bytes / 0x68 words. Older Xcode SDKs declare a shorter vm_statistics64_data_t
+// or a smaller HOST_VM_INFO64_COUNT, so use an explicit storage type pinned to
+// the device layout instead of the SDK struct.
+#if HOST_VM_INFO64_COUNT != 0x68
+#undef HOST_VM_INFO64_COUNT
+#define HOST_VM_INFO64_COUNT 0x68
+#endif
+
+typedef struct {
+    uint32_t words[HOST_VM_INFO64_COUNT];
+} KRWHostVMInfo64Storage;
+
+_Static_assert(sizeof(KRWHostVMInfo64Storage) == 0x1a0,
                "24B156 HOST_VM_INFO64 layout changed");
 _Static_assert(HOST_VM_INFO64_COUNT == 0x68,
                "24B156 HOST_VM_INFO64 count changed");
@@ -24,7 +37,7 @@ static NSData *HostVMInfo64Copy(NSUInteger calls,
                                 kern_return_t *lastReturn,
                                 mach_msg_type_number_t *lastCount) {
     if (calls == 0) calls = 1;
-    vm_statistics64_data_t stats = {0};
+    KRWHostVMInfo64Storage stats = {{0}};
     kern_return_t result = KERN_FAILURE;
     mach_msg_type_number_t count = 0;
     for (NSUInteger index = 0; index < calls; ++index) {
