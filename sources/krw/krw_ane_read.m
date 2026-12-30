@@ -10,10 +10,8 @@ static const NSUInteger kHostVMInfo64PrimeCalls = 16;
 // bytes / 0x68 words. Older Xcode SDKs declare a shorter vm_statistics64_data_t
 // or a smaller HOST_VM_INFO64_COUNT, so use an explicit storage type pinned to
 // the device layout instead of the SDK struct.
-#if HOST_VM_INFO64_COUNT != 0x68
 #undef HOST_VM_INFO64_COUNT
 #define HOST_VM_INFO64_COUNT 0x68
-#endif
 
 typedef struct {
     uint32_t words[HOST_VM_INFO64_COUNT];
