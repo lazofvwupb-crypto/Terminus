@@ -503,9 +503,11 @@ static BOOL RCIsKernelPointer(uint64_t value) {
 }
 
 static uint64_t RCPointerForAccess(uint64_t raw) {
-    uint64_t canonical = RCCanonicalize(raw);
-    return RCKernelVABits() == 42 ?
-        (canonical & ~kDuoTagMask) | (raw & kDuoTagMask) : canonical;
+    // Do not carry the MTE tag nibble (bits 59:56) into the access address:
+    // on 42-bit kernels the canonical TTBR1 form keeps the top byte 0xff, and
+    // preserving the tag rebuilds a non-canonical address the CPU refuses to
+    // translate.
+    return RCCanonicalize(raw);
 }
 
 static uint64_t RCDecodeSMRPointer(uint64_t raw) {
@@ -532,7 +534,8 @@ static uint64_t RCDecodeSMRPointer(uint64_t raw) {
         value &= ~UINT64_C(0x1f);
     }
     uint64_t canonical = RCCanonicalize(value);
-    return (canonical & ~kDuoTagMask) | (raw & kDuoTagMask);
+    (void)kDuoTagMask;
+    return canonical;
 }
 
 static BOOL RCReadPointer(uint64_t address, uint64_t *value,

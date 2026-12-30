@@ -662,10 +662,10 @@ static BOOL RCIOIsKernelPointer(uint64_t value) {
 }
 
 static uint64_t RCIOPointerForAccess(uint64_t raw) {
-    uint64_t canonical = RCIOCanonicalize(raw);
-    return RCIOKernelVABits() == 42 ?
-        (canonical & ~kDuoWorkerTagMask) | (raw & kDuoWorkerTagMask) :
-        canonical;
+    // Access form is the plain canonical address; the MTE tag nibble must not
+    // be carried into a dereference on 42-bit kernels.
+    (void)kDuoWorkerTagMask;
+    return RCIOCanonicalize(raw);
 }
 
 static BOOL RCIOWorkerRead64(uint64_t address, uint64_t *value,

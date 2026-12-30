@@ -57,10 +57,10 @@ static uint64_t RCCanonicalize(uint64_t raw, uint32_t bits)
 
 static uint64_t RCPointerForAccess(uint64_t raw, uint32_t bits)
 {
-    uint64_t canonical = RCCanonicalize(raw, bits);
-    const uint64_t tagMask = UINT64_C(0x0f00000000000000);
-    return bits == 42 ?
-        (canonical & ~tagMask) | (raw & tagMask) : canonical;
+    // 42-bit kernels keep the top byte 0xff; carrying an MTE tag nibble into
+    // bits 59:56 rebuilds a non-canonical address that the CPU refuses to
+    // translate. The access form must be the plain canonical address.
+    return RCCanonicalize(raw, bits);
 }
 
 static BOOL RCKernelPointer(uint64_t value, uint32_t bits)
@@ -110,9 +110,11 @@ static uint64_t RCDecodeSMRPointer(uint64_t raw, uint32_t bits)
     } else {
         value &= ~UINT64_C(0x1f);
     }
-    uint64_t canonical = RCCanonicalize(value, bits);
-    const uint64_t tagMask = UINT64_C(0x0f00000000000000);
-    return (canonical & ~tagMask) | (raw & tagMask);
+    // The SMR tag nibble (bits 59:56) must not be carried into the access
+    // address: on 42-bit kernels the canonical TTBR1 form keeps the top byte
+    // 0xff, and preserving the tag rebuilds a non-canonical address the CPU
+    // will not translate.
+    return RCCanonicalize(value, bits);
 }
 
 static uint32_t RCPIDHash(uint32_t pid)

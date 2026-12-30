@@ -27,6 +27,11 @@ separate hardware validation:
 | iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
 | iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
 
+The derived 42-bit H13 redirect layout for iPad Pro 11-inch (M1, `iPad13,4`)
+on 27.0.1 (`24A446`) is covered by the layout tests and recorded in
+[device_profiles/ipad13,4-24a446.json](device_profiles/ipad13,4-24a446.json);
+standalone hardware validation is still pending.
+
 The app does not load [device_profiles](device_profiles/). It derives moving
 kernel globals from instructions, Mach-O ownership and chained pointers. It
 derives HWX patch locations from model symbols, relocations and graph shape.

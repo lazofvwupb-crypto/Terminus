@@ -12,10 +12,13 @@ static const uint64_t kSocketPageSize = 0x4000ULL;
 static const uint64_t kSocketScratchSpan = 0x40ULL;
 static const size_t kSocketWriteBufferLimit = 1U << 20;
 
-// A live heap pointer can contain PAC bits above its virtual-address bits. On
-// 42-bit iPhone kernels, bits 59:56 instead carry the MTE allocation tag that
-// the CPU checks on dereference. Strip PAC by rebuilding the canonical address,
-// but preserve that four-bit tag for every later kernel access.
+// A live kernel pointer can carry PAC bits or MTE tag bits above its virtual
+// address. Strip them by rebuilding the canonical address from the low VA bits.
+// On 42-bit kernels the canonical TTBR1 form keeps the top byte 0xff (bits
+// 59:56 = 0xf); carrying an MTE tag nibble into bits 59:56 rebuilds a
+// non-canonical address such as 0xf4fffe1010225690, which the CPU refuses to
+// translate and which faults the socket carrier setup. So the access form must
+// be the canonical address, never the raw value with its tag bits preserved.
 static uint64_t SocketCanonicalPointer(uint64_t raw, uint32_t bits) {
     if (bits != 39 && bits != 42) return 0;
     const uint64_t mask = (UINT64_C(1) << bits) - 1;
@@ -24,19 +27,13 @@ static uint64_t SocketCanonicalPointer(uint64_t raw, uint32_t bits) {
 }
 
 static uint64_t SocketPreflightPointer(uint64_t raw, uint32_t bits) {
-    const uint64_t canonical = SocketCanonicalPointer(raw, bits);
-    const uint64_t tagMask = UINT64_C(0x0f00000000000000);
-    return bits == 42 ?
-        (canonical & ~tagMask) | (raw & tagMask) : canonical;
+    return SocketCanonicalPointer(raw, bits);
 }
 
 static BOOL IsSocketPreflightPointer(uint64_t value, uint32_t bits) {
     const uint64_t canonical = SocketCanonicalPointer(value, bits);
     if (!canonical || canonical == UINT64_MAX) return NO;
-    const uint64_t tagMask = UINT64_C(0x0f00000000000000);
-    const uint64_t access = bits == 42 ?
-        (canonical & ~tagMask) | (value & tagMask) : canonical;
-    if (value != access) return NO;
+    if (value != canonical) return NO;
     uint64_t top = canonical >> 32;
     return bits == 39 ?
         top >= UINT64_C(0xffffff80) && top <= UINT64_C(0xfffffffe) :

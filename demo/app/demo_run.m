@@ -297,6 +297,15 @@ void RemoteCallRun(void (^phase)(DemoPhase))
                 @"KRW cleanup skipped because RemoteCall retained an unsafe worker");
             passed = NO;
         } else if (!duoRemoteCall && rc_session_unsafe()) {
+            // Write diagnostic log entry - rc_session_unsafe triggered
+            NSString *logEntry = @"rc_session_unsafe triggered";
+            NSString *logsPath = [NSHomeDirectory()
+                stringByAppendingPathComponent:@"/Documents/DemoDiagnostics.log"];
+            NSFileManager *fm = [NSFileManager defaultManager];
+            [fm createFileAtPath:logsPath contents:nil attributes:nil];
+            NSData *data = [logEntry dataUsingEncoding:NSUTF8StringEncoding];
+            [data writeToFile:logsPath atomically:YES];
+            
             DemoLog(
                 @"KRW cleanup skipped because RemoteCall retained an unsafe mutex; reboot required");
             passed = NO;

@@ -73,8 +73,8 @@ def main() -> None:
     assert "SocketCanonicalPointer(\n                descriptor" not in socket
     assert "IsSocketAperturePointer" in socket
     assert "vaBits == 42 ? UINT64_C(0x3f)" in socket
-    assert "raw & tagMask" in socket
-    assert "addressPrefix == 0xfffffe" in target
+    assert "raw & tagMask" not in socket
+    assert "addressPrefix == 0xffffff || addressPrefix == 0xfffffe" in target
 
     with tempfile.TemporaryDirectory(prefix="terminus-layout-tests-") as temp:
         binary = Path(temp) / "runtime-layout-tests"

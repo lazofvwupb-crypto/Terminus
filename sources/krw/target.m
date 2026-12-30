@@ -178,6 +178,11 @@ BOOL KRWTargetConfigure(const KRWKernelLayout *layout,
     configured.readSinkHighPlane = layout->readSinkHighPlane;
     configured.writeLowPlane = layout->writeLowPlane;
     configured.writeHighPlane = layout->writeHighPlane;
+    // The persistent socket carrier is the steady-state primitive for both VA
+    // widths. Wide-VA (0xfffffe) only failed because the socket pointer
+    // canonicalization preserved MTE tag bits into a non-canonical address,
+    // which faulted the kernel; with that corrected the socket carrier is
+    // valid on 42-bit M1 kernels as well.
     const uint64_t addressPrefix = layout->staticKernelBase >> 40;
     configured.socketCompatible =
         (addressPrefix == 0xffffff || addressPrefix == 0xfffffe) &&

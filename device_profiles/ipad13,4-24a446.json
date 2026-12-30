@@ -1,0 +1,58 @@
+{
+  "addresses": {
+    "bulk_read_ack_control_base": "0xfffffe000b5e4118",
+    "bulk_read_ack_data_base": "0xfffffe000b6717f0",
+    "bulk_read_control_base": "0xfffffe000b5e41e0",
+    "bulk_read_data_base": "0xfffffe000b6718ec",
+    "host_vm_info64_control_base": "0xfffffe000b5e40f0",
+    "host_vm_info64_data_base": "0xfffffe000b671650",
+    "host_vm_info64_size": "0x1a0",
+    "image_size": "0x482c000",
+    "scratch_base": "0xfffffe000b809388",
+    "scratch_size": "0x3000",
+    "static_kernel_base": "0xfffffe000700c000",
+    "text_exec_base": "0xfffffe000aa50000",
+    "text_exec_probe_size": "0x100000",
+    "trace_ring_base": "0xfffffe000b7f4388",
+    "trace_ring_counter": "0xfffffe000b80c388"
+  },
+  "ane_interface": "com.apple.driver.AppleH11ANEInterface",
+  "build": "24A446",
+  "evidence": {
+    "ane_consumer": "0xfffffe0008cc3840",
+    "ane_helper": "0xfffffe0008cdabb0",
+    "ane_immediate_caller": "0xfffffe0008cd972c",
+    "graphics_data_base": "0xfffffe000b7ef960",
+    "graphics_data_size": "0x1ca48",
+    "host_stats_signature": "0xfffffe000aa9c7a0",
+    "host_stats_variant": "umull",
+    "hwx_cpu_subtype": 4,
+    "read_context_planes": [
+      251,
+      252
+    ],
+    "read_post_object_link_offset": "0x2710",
+    "read_sink_planes": [
+      237,
+      238
+    ],
+    "scratch_derivation": "final 0x3000 bytes immediately below the __LINKINFO boundary, proven zero and unowned in the release fileset",
+    "trace_counter_offset": "0x1ca28",
+    "trace_ring_offset": "0x4a28",
+    "write_sink_planes": [
+      93,
+      94
+    ]
+  },
+  "kernel_sha256": "d6715b5884f85814e9a13420de892903780f9ecc3adc5f4a3f8e7753e42987c2",
+  "kernel_uuid": "00EE333D-51FE-3626-8302-4A8CCB742482",
+  "machine": "iPad13,4",
+  "notes": [
+    "Decoded fileset kernelcache.release.ipad13 for iPadOS 27.0.1 (24A446); every address was derived from this image and matches the independent lara signed profile for the same kernelcache.",
+    "Target plans are covered by the runtime layout tests (42-bit, H11 generation, subtype 4, redirect geometry). Standalone Terminus hardware validation remains pending."
+  ],
+  "runtime_validated": false,
+  "schema": 1,
+  "status": "layout-verified",
+  "templates_validated": true
+}
